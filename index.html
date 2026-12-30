@@ -304,6 +304,15 @@ html.keyboard-open #editor{min-height:42px;max-height:var(--editor-cap-height,24
   font-size:clamp(1rem,3.8vw,1.3rem);}
 html.keyboard-open .release-btn{padding-block:7px;}
 html.keyboard-open .hint{font-size:.64rem;}
+@media (max-width:600px) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
+  #main{transition:opacity .9s ease,top .38s cubic-bezier(.22,.72,.28,1),
+    height .42s cubic-bezier(.22,.72,.28,1),padding .34s ease;}
+  .writer-wrap{transition:opacity .4s ease,transform .4s cubic-bezier(.22,.72,.28,1),gap .32s ease;}
+  .editor-shell{transition:box-shadow .6s ease,height .6s cubic-bezier(.22,.9,.3,1),padding .34s ease;}
+  #editor{transition:height .5s cubic-bezier(.22,.9,.3,1),max-height .34s ease,
+    min-height .34s ease,font-size .28s ease;}
+  html.keyboard-open .writer-wrap{transform:translateY(-8px);}
+}
 
 @media (prefers-reduced-motion:reduce){
   .enter-btn,#landing .mark,#landing .line1,#landing .line2,.ambient-exit{animation:none;opacity:1;}
