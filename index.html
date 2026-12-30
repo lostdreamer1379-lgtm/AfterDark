@@ -19,6 +19,8 @@
   --text:#E8E5EC; --text2:#8a8492; --text3:#55505c;
   --violet:#8a76a3; --lavender:#B9AFC8; --silver:#8f8a98;
   --fracture-height:clamp(108px,18vh,216px);
+  --fracture-width:clamp(14px,1.3vw,18px);
+  --fracture-edge-width:clamp(3px,.32vw,4px);
   color-scheme: dark;
   box-sizing:border-box;
   padding-top: env(safe-area-inset-top,0px);
@@ -62,16 +64,40 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);
 .threshold::after{width:clamp(14px,4vw,32px);height:84%;
   background:linear-gradient(to bottom,transparent,rgba(196,185,211,.08) 22%,rgba(196,185,211,.14) 50%,rgba(196,185,211,.05) 78%,transparent);
   filter:blur(7px);animation:fractureLeak 4.8s ease-out forwards 1.25s;}
-.fracture-core{position:absolute;left:50%;top:50%;display:block;width:9px;height:0;
-  transform:translate(-50%,-50%);opacity:0;
-  background:linear-gradient(90deg,transparent 0%,rgba(190,181,203,.3) 28%,rgba(224,219,231,.72) 50%,rgba(180,168,195,.3) 72%,transparent 100%);
-  clip-path:polygon(45% 0,74% 8%,40% 17%,62% 29%,28% 40%,68% 51%,36% 63%,70% 74%,32% 86%,56% 100%,0 100%,10% 87%,0 74%,18% 63%,4% 50%,16% 39%,0 29%,19% 17%,3% 8%,0 0);
+.fracture-core{position:absolute;left:50%;top:50%;display:block;width:var(--fracture-width);height:0;
+  transform:translate(-50%,-50%);opacity:0;overflow:visible;
   animation:fractureOpen 3.8s cubic-bezier(.22,.72,.28,1) forwards .72s;}
+.fracture-core::before{content:'';position:absolute;inset:-2px -6px;
+  background:radial-gradient(ellipse at center,rgba(0,0,0,.86) 0%,rgba(0,0,0,.45) 34%,transparent 78%);
+  filter:blur(2px);pointer-events:none;}
+.fracture-interior{position:absolute;top:2%;bottom:2%;left:calc(var(--fracture-edge-width) + 2px);
+  right:calc(var(--fracture-edge-width) + 2px);
+  background:linear-gradient(90deg,#010102 0%,rgba(7,6,9,.96) 50%,#010102 100%);
+  clip-path:polygon(36% 0,100% 8%,24% 17%,86% 29%,12% 40%,100% 51%,20% 63%,91% 74%,7% 86%,70% 100%,0 100%,0 0);}
+.fracture-edge{position:absolute;top:1%;bottom:1%;width:var(--fracture-edge-width);opacity:.72;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.82)) drop-shadow(0 0 1.5px rgba(185,175,200,.12));}
+.fracture-edge--left{left:1px;
+  clip-path:polygon(76% 0,100% 8%,54% 17%,100% 28%,40% 40%,100% 49%,35% 62%,100% 73%,50% 84%,88% 100%,0 100%,14% 86%,0 75%,21% 63%,0 52%,17% 39%,0 28%,25% 16%,0 7%,16% 0);
+  background:linear-gradient(to bottom,transparent 0 7%,rgba(214,208,225,.34) 9% 12%,transparent 14% 28%,rgba(205,197,217,.48) 31% 38%,transparent 41% 52%,rgba(214,208,225,.26) 55% 59%,transparent 62% 74%,rgba(205,197,217,.38) 77% 82%,transparent 85%),
+    linear-gradient(90deg,rgba(12,10,14,.96),rgba(47,42,54,.68) 58%,rgba(17,14,20,.94));}
+.fracture-edge--right{right:1px;
+  clip-path:polygon(100% 0,84% 7%,100% 16%,75% 28%,100% 39%,83% 52%,100% 63%,79% 75%,100% 86%,88% 100%,0 100%,50% 84%,0 73%,65% 62%,0 49%,60% 40%,0 28%,46% 17%,0 8%,24% 0);
+  background:linear-gradient(to bottom,transparent 0 13%,rgba(205,197,217,.36) 16% 21%,transparent 24% 39%,rgba(214,208,225,.44) 42% 48%,transparent 51% 65%,rgba(205,197,217,.26) 68% 73%,transparent 76% 88%,rgba(214,208,225,.38) 91% 94%,transparent 97%),
+    linear-gradient(90deg,rgba(17,14,20,.94),rgba(47,42,54,.68) 42%,rgba(12,10,14,.96));}
+.fracture-glint{position:absolute;width:1px;height:clamp(6px,1.6vh,12px);opacity:0;pointer-events:none;
+  background:linear-gradient(to bottom,transparent,rgba(224,219,231,.76),transparent);
+  filter:drop-shadow(0 0 2px rgba(185,175,200,.24));
+  animation:glintBreath 5.4s ease-in-out infinite;}
+.fracture-glint--left-a{left:3px;top:22%;animation-delay:2.6s;}
+.fracture-glint--right-a{right:3px;top:43%;animation-delay:3.8s;}
+.fracture-glint--left-b{left:3px;top:68%;animation-delay:4.7s;}
+.fracture-glint--right-b{right:3px;top:82%;animation-delay:5.4s;}
+@keyframes glintBreath{0%,100%{opacity:0}32%{opacity:.16}52%{opacity:.68}72%{opacity:.22}}
 @keyframes fractureOpen{
   0%{height:0;width:1px;opacity:0}
-  18%{height:3vh;width:2px;opacity:.26}
-  62%{height:clamp(48px,10vh,120px);width:5px;opacity:.56}
-  100%{height:var(--fracture-height);width:9px;opacity:.78}
+  18%{height:3vh;width:3px;opacity:.3}
+  62%{height:clamp(48px,10vh,120px);width:10px;opacity:.62}
+  100%{height:var(--fracture-height);width:var(--fracture-width);opacity:.8}
 }
 @keyframes fractureLeak{0%{opacity:0}28%{opacity:.38}68%{opacity:.72}100%{opacity:.46}}
 @keyframes leakBreathe{0%,100%{opacity:.34}50%{opacity:.54}}
@@ -115,7 +141,8 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);
 .skip-btn:hover,.skip-btn:focus-visible{color:#c5bfce;}
 #landing.short .mark,#landing.short .line1,#landing.short .line2,#landing.short .enter-btn{
   animation:none !important;opacity:1 !important;}
-#landing.short .fracture-core{height:var(--fracture-height);width:9px;opacity:.78;animation:none;}
+#landing.short .fracture-core{height:var(--fracture-height);width:var(--fracture-width);opacity:.8;animation:none;}
+#landing.short .fracture-glint{opacity:.28;animation:none;}
 #landing.short .threshold::before{opacity:.46;animation:none;}
 #landing.short .threshold::after{opacity:.46;animation:none;}
 #landing.short .opening-dust i{opacity:.2;animation:none;}
@@ -123,7 +150,8 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);
   #landing::before{animation:none;}
   #landing .mark,#landing .line1,#landing .line2,#landing .enter-btn{
     animation:none !important;opacity:1 !important;}
-  #landing .fracture-core{height:var(--fracture-height);width:9px;opacity:.78;animation:none;}
+  #landing .fracture-core{height:var(--fracture-height);width:var(--fracture-width);opacity:.8;animation:none;}
+  #landing .fracture-glint{opacity:.28;animation:none;}
   #landing .threshold::before{opacity:.46;animation:none;}
   #landing .threshold::after{opacity:.46;animation:none;}
   #landing .opening-dust i{opacity:.2;animation:none;}
@@ -279,7 +307,15 @@ html,body{height:100%;margin:0;background:var(--bg);color:var(--text);
 
 <div id="landing" class="stage">
   <div class="threshold" aria-hidden="true">
-    <span class="fracture-core"></span>
+    <span class="fracture-core">
+      <span class="fracture-interior"></span>
+      <span class="fracture-edge fracture-edge--left"></span>
+      <span class="fracture-edge fracture-edge--right"></span>
+      <i class="fracture-glint fracture-glint--left-a"></i>
+      <i class="fracture-glint fracture-glint--right-a"></i>
+      <i class="fracture-glint fracture-glint--left-b"></i>
+      <i class="fracture-glint fracture-glint--right-b"></i>
+    </span>
     <span class="opening-dust">
       <i></i><i></i><i></i><i></i><i></i><i></i>
     </span>
@@ -344,12 +380,19 @@ const state = { style:'random', engine:'2d', speed:1, ambient:false, reducedMoti
 /* ---------- canvases ---------- */
 const bgC=document.getElementById('bgcanvas'), bgx=bgC.getContext('2d');
 const fxC=document.getElementById('fxcanvas'), fxx=fxC.getContext('2d');
-let W,H,dpr;
+let W,H,dpr,fractureLight={x:0,y:0},openingActive=true;
+function updateFractureLight(){
+  const threshold=document.querySelector('.threshold');
+  if(!threshold) return;
+  const r=threshold.getBoundingClientRect();
+  fractureLight={x:r.left+r.width/2,y:r.top+r.height/2};
+}
 function resize(){
   dpr=Math.min(window.devicePixelRatio||1,2); W=Math.max(1,innerWidth); H=Math.max(1,innerHeight);
   [bgC,fxC].forEach(c=>{c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';});
   bgx.setTransform(dpr,0,0,dpr,0,0); fxx.setTransform(dpr,0,0,dpr,0,0);
   if(renderer3D){ renderer3D.setSize(W,H,false); camera3D.aspect=W/H; camera3D.updateProjectionMatrix(); }
+  updateFractureLight();
 }
 addEventListener('resize', resize);
 let mouse={x:-9999,y:-9999};
@@ -384,7 +427,12 @@ function drawAmbient(){
         if(p.x<0)p.x=W; if(p.x>W)p.x=0; if(p.y<0)p.y=H; if(p.y>H)p.y=0;
       }
       bgx.beginPath(); bgx.arc(p.x,p.y,p.r,0,7);
-      bgx.fillStyle = p.hue==='violet'?`rgba(169,149,213,${p.o})`:`rgba(183,179,192,${p.o*0.8})`;
+      let particleOpacity=p.hue==='violet'?p.o:p.o*0.8;
+      if(openingActive){
+        const distance=Math.hypot(p.x-fractureLight.x,p.y-fractureLight.y);
+        particleOpacity=Math.min(.56,particleOpacity+Math.max(0,1-distance/88)*.11);
+      }
+      bgx.fillStyle = p.hue==='violet'?`rgba(169,149,213,${particleOpacity})`:`rgba(183,179,192,${particleOpacity})`;
       bgx.fill();
     }
   }
@@ -792,6 +840,7 @@ try{ seenBefore = !!localStorage.getItem('ad_seen'); }catch(e){}
 if(seenBefore || prefersReduced) landingEl.classList.add('short');
 function enterApp(){
   try{ localStorage.setItem('ad_seen','1'); }catch(e){}
+  openingActive=false;
   landingEl.classList.add('leaving');
   skipBtn.classList.add('hidden');
   setTimeout(()=>{
