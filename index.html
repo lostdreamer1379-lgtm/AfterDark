@@ -305,12 +305,10 @@ html.keyboard-open #editor{min-height:42px;max-height:var(--editor-cap-height,24
 html.keyboard-open .release-btn{padding-block:7px;}
 html.keyboard-open .hint{font-size:.64rem;}
 @media (max-width:600px) and (pointer:coarse) and (prefers-reduced-motion:no-preference){
-  #main{transition:opacity .9s ease,top .38s cubic-bezier(.22,.72,.28,1),
-    height .42s cubic-bezier(.22,.72,.28,1),padding .34s ease;}
-  .writer-wrap{transition:opacity .4s ease,transform .4s cubic-bezier(.22,.72,.28,1),gap .32s ease;}
-  .editor-shell{transition:box-shadow .6s ease,height .6s cubic-bezier(.22,.9,.3,1),padding .34s ease;}
-  #editor{transition:height .5s cubic-bezier(.22,.9,.3,1),max-height .34s ease,
-    min-height .34s ease,font-size .28s ease;}
+  #main{transition:opacity .9s ease;}
+  .writer-wrap{transition:opacity .4s ease,transform .32s cubic-bezier(.2,.8,.2,1),gap .2s ease;}
+  .editor-shell{transition:box-shadow .6s ease;}
+  #editor{transition:height .32s cubic-bezier(.22,.9,.3,1);}
   html.keyboard-open .writer-wrap{transform:translateY(-8px);}
 }
 
@@ -395,6 +393,7 @@ html.keyboard-open .hint{font-size:.64rem;}
 (function(){
 "use strict";
 const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phoneKeyboardMotion = matchMedia('(max-width:600px) and (pointer:coarse) and (prefers-reduced-motion:no-preference)');
 const state = { style:'random', engine:'2d', speed:1, ambient:false, reducedMotion:prefersReduced, sound:false, vol:0.5 };
 
 /* ---------- canvases ---------- */
@@ -407,12 +406,20 @@ function updateFractureLight(){
   const r=threshold.getBoundingClientRect();
   fractureLight={x:r.left+r.width/2,y:r.top+r.height/2};
 }
+let previousVisibleHeight=0,previousKeyboardOpen=false;
 function syncVisibleViewport(){
   const viewport=window.visualViewport;
   const visibleHeight=Math.max(1,Math.round(viewport ? viewport.height : innerHeight));
   const offsetTop=Math.max(0,Math.round(viewport ? viewport.offsetTop : 0));
   const screenHeight=window.screen.height||innerHeight;
   const keyboardOpen=!!viewport && visibleHeight<Math.min(innerHeight-120,screenHeight*.72);
+  const keyboardChanged=keyboardOpen!==previousKeyboardOpen;
+  if(phoneKeyboardMotion.matches && previousVisibleHeight && keyboardChanged &&
+      Math.abs(visibleHeight-previousVisibleHeight)>24){
+    const writer=document.querySelector('.writer-wrap');
+    writer.style.transform=`translate3d(0,${(previousVisibleHeight-visibleHeight)/2}px,0)`;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>writer.style.removeProperty('transform')));
+  }
   let editorRatio=.52;
   if(keyboardOpen) editorRatio=.24;
   else if(visibleHeight<540) editorRatio=.34;
@@ -420,6 +427,8 @@ function syncVisibleViewport(){
   document.documentElement.style.setProperty('--visual-offset-top',offsetTop+'px');
   document.documentElement.style.setProperty('--editor-cap-height',Math.max(40,Math.round(visibleHeight*editorRatio))+'px');
   document.documentElement.classList.toggle('keyboard-open',keyboardOpen);
+  previousVisibleHeight=visibleHeight;
+  previousKeyboardOpen=keyboardOpen;
 }
 function resize(){
   dpr=Math.min(window.devicePixelRatio||1,2); W=Math.max(1,innerWidth); H=Math.max(1,innerHeight);
